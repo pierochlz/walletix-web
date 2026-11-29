@@ -114,6 +114,11 @@ button.danger {
   background: var(--mat-sys-error) !important;
   color: var(--mat-sys-on-error) !important;
 }
+/* A disabled red button must look disabled (e.g. "Delete my account" until the form is complete) */
+button.danger:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
 
 /* Success snackbar (challenges: "Progress registered! +20 XP") */
 .snack-success {

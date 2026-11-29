@@ -8,7 +8,7 @@ import { I18nService } from './i18n/i18n.service';
 // Runs before every HTTP request:
 // 1. Adds "Authorization: Bearer <token>" when calling our API
 // 2. Adds "Accept-Language" with the language chosen in the app
-// 3. If the API answers 401 (token expired or invalid), closes the session
+// 3. If the API answers 401 (token expired or invalid), closes the session (except a wrong password at /login)
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const i18n = inject(I18nService);
@@ -26,7 +26,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req.clone({ setHeaders: headers })).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && token) {
+      // A 401 from /login is a wrong password (e.g. when the password is asked again before
+      // deleting the account), not an expired session: the user stays signed in
+      if (error.status === 401 && token && !req.url.endsWith('/login')) {
         auth.logout();
       }
       return throwError(() => error);

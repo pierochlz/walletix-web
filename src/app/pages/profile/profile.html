@@ -260,3 +260,18 @@
     <button mat-flat-button type="button" (click)="savePreferences()" [disabled]="savingPrefs()">{{ 'preferences.save' | t }}</button>
   </mat-card-actions>
 </mat-card>
+
+<!-- Danger zone: last on the page and apart from the rest, like GitHub or Google do it -->
+<section class="danger-zone" aria-labelledby="danger-title">
+  <h2 id="danger-title">{{ 'dangerZone.title' | t }}</h2>
+  <div class="danger-row">
+    <div>
+      <strong>{{ 'dangerZone.deleteTitle' | t }}</strong>
+      <p class="muted small">{{ 'dangerZone.deleteText' | t }}</p>
+    </div>
+    <button mat-stroked-button type="button" class="danger-outline" (click)="openDeleteAccount()" [disabled]="!auth.user()">
+      <mat-icon aria-hidden="true">delete_forever</mat-icon>
+      {{ 'dangerZone.deleteButton' | t }}
+    </button>
+  </div>
+</section>

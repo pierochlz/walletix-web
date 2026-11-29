@@ -51,6 +51,17 @@ export class AuthService {
     );
   }
 
+  // Asks for the password again before something that cannot be undone (like big sites do).
+  // It calls POST /login but does NOT replace the current session.
+  verifyPassword(correo: string, contrasena: string): Observable<unknown> {
+    return this.http.post(`${this.api}/login`, { correo, contrasena });
+  }
+
+  // DELETE /usuarios/{id}: a USUARIO can only delete their own account (the API checks it)
+  deleteAccount(idUsuario: number): Observable<string> {
+    return this.http.delete(`${this.api}/usuarios/${idUsuario}`, { responseType: 'text' });
+  }
+
   logout(): void {
     localStorage.removeItem(TOKEN_KEY);
     this.token.set(null);

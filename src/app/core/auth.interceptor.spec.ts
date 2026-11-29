@@ -42,4 +42,18 @@ describe('authInterceptor', () => {
     expect(request.request.headers.has('Authorization')).toBe(false);
     request.flush({});
   });
+
+  it('an expired session (401) closes the session', () => {
+    auth.token.set('abc.def.ghi');
+    http.get(`${environment.apiUrl}/gastos`).subscribe({ error: () => {} });
+    httpMock.expectOne(`${environment.apiUrl}/gastos`).flush('', { status: 401, statusText: 'Unauthorized' });
+    expect(auth.isLoggedIn()).toBe(false);
+  });
+
+  it('a wrong password at /login (401) does NOT close the session', () => {
+    auth.token.set('abc.def.ghi');
+    http.post(`${environment.apiUrl}/login`, {}).subscribe({ error: () => {} });
+    httpMock.expectOne(`${environment.apiUrl}/login`).flush('Correo o contraseña incorrectos', { status: 401, statusText: 'Unauthorized' });
+    expect(auth.isLoggedIn()).toBe(true);
+  });
 });

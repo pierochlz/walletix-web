@@ -1,5 +1,5 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
@@ -57,7 +57,14 @@ export class Layout implements OnInit {
 
   readonly year = new Date().getFullYear();
 
-  readonly links = [
+  // The "Administration" item only appears for an ADMIN (the role comes inside the token)
+  readonly links = computed(() =>
+    this.auth.isAdmin()
+      ? [...this.baseLinks, { path: '/admin', icon: 'admin_panel_settings', label: 'nav.admin' }]
+      : this.baseLinks,
+  );
+
+  private readonly baseLinks = [
     { path: '/dashboard', icon: 'dashboard', label: 'nav.dashboard' },
     { path: '/expenses', icon: 'shopping_cart', label: 'nav.expenses' },
     { path: '/incomes', icon: 'payments', label: 'nav.incomes' },

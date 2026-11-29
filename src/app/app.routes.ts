@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth.guard';
+import { adminGuard, authGuard, guestGuard } from './core/auth.guard';
+import { AdminPage } from './pages/admin/admin';
 import { LoginPage } from './pages/auth/login';
 import { RegisterPage } from './pages/auth/register';
 import { Dashboard } from './pages/dashboard/dashboard';
@@ -43,6 +44,8 @@ export const routes: Routes = [
       { path: 'merchants', component: MerchantsPage, title: 'Walletix | Merchants' },
       { path: 'profile', component: Profile, title: 'Walletix | Profile' },
       { path: 'notifications', component: NotificationsPage, title: 'Walletix | Notifications' },
+      // Only ADMIN (adminGuard); the API also protects every call of this page
+      { path: 'admin', component: AdminPage, canActivate: [adminGuard], title: 'Walletix | Admin' },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
     ],
   },

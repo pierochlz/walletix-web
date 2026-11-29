@@ -14,7 +14,7 @@
       <span>Walletix</span>
     </div>
     <mat-nav-list>
-      @for (link of links; track link.path) {
+      @for (link of links(); track link.path) {
         <a
           mat-list-item
           [routerLink]="link.path"

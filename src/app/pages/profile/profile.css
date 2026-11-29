@@ -238,3 +238,30 @@ mat-radio-group {
 fieldset mat-checkbox {
   display: block;
 }
+
+/* Danger zone (delete my account): red frame, last on the page */
+.danger-zone {
+  margin-top: 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--mat-sys-error);
+  border-radius: 16px;
+}
+.danger-zone h2 {
+  margin: 0 0 8px;
+  font: var(--mat-sys-title-medium);
+  color: var(--mat-sys-error);
+}
+.danger-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.danger-row p {
+  margin: 4px 0 0;
+}
+.danger-outline {
+  --mat-button-outlined-label-text-color: var(--mat-sys-error);
+  --mat-button-outlined-outline-color: var(--mat-sys-error);
+}

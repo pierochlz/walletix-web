@@ -19,7 +19,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { switchMap } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { filter, switchMap } from 'rxjs';
+import { DeleteAccountData, DeleteAccountDialog } from './delete-account-dialog';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -60,6 +62,7 @@ import { Skeleton } from '../../shared/skeleton';
 })
 export class Profile implements OnInit {
   private fb = inject(FormBuilder);
+  private dialog = inject(MatDialog);
   readonly auth = inject(AuthService);
   private snackBar = inject(MatSnackBar);
   readonly i18n = inject(I18nService);
@@ -236,5 +239,21 @@ export class Profile implements OnInit {
       },
       error: (err) => this.passwordError.set(apiErrorMessage(err, this.i18n.t('form.error'))),
     });
+  }
+
+  // Danger zone: the dialog asks for the password and a typed word; when the API deletes the account,
+  // the session is closed (the token would no longer work anyway)
+  openDeleteAccount(): void {
+    const me = this.auth.user();
+    if (!me) return;
+    const data: DeleteAccountData = { idUsuario: me.idUsuario, correo: me.correoUsuario };
+    this.dialog
+      .open(DeleteAccountDialog, { data, width: '480px', maxWidth: '95vw', autoFocus: 'first-tabbable' })
+      .afterClosed()
+      .pipe(filter((deleted) => deleted === true))
+      .subscribe(() => {
+        this.auth.logout();
+        this.snackBar.open(this.i18n.t('deleteAccount.done'), 'OK', { duration: 6000 });
+      });
   }
 }
