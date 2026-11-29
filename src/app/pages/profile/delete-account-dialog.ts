@@ -81,6 +81,14 @@ export interface DeleteAccountData {
     .full {
       width: 100%;
     }
+    /* Same red box as the error messages of the other forms */
+    .api-error {
+      margin: 0 0 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--mat-sys-error-container);
+      color: var(--mat-sys-on-error-container);
+    }
   `,
 })
 export class DeleteAccountDialog {
