@@ -15,7 +15,7 @@ describe('authInterceptor', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'login', children: [] }]), // logout() navigates to /login
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
       ],

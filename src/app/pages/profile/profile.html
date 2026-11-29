@@ -195,7 +195,7 @@
     <mat-card-header>
       <mat-card-title><h2>{{ 'profile.password' | t }}</h2></mat-card-title>
     </mat-card-header>
-    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+    <form [formGroup]="passwordForm" #passwordDir="ngForm" (ngSubmit)="changePassword(passwordDir)" novalidate>
       <mat-card-content>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'profile.current' | t }}</mat-label>

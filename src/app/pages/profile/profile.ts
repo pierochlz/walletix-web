@@ -1,7 +1,7 @@
 import { localToday } from '../../core/dates';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, linkedSignal, OnInit, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -225,7 +225,7 @@ export class Profile implements OnInit {
       });
   }
 
-  changePassword(): void {
+  changePassword(form?: FormGroupDirective): void {
     if (this.passwordForm.invalid) {
       this.passwordForm.markAllAsTouched();
       return;
@@ -234,7 +234,10 @@ export class Profile implements OnInit {
     this.passwordError.set(null);
     this.auth.changePassword(contrasenaActual, contrasenaNueva).subscribe({
       next: () => {
-        this.passwordForm.reset();
+        // resetForm (not only reset): it also forgets that the form was submitted,
+        // so the empty fields are not shown in red after a successful change
+        if (form) form.resetForm();
+        else this.passwordForm.reset();
         this.snackBar.open(this.i18n.t('form.saved'), 'OK', { duration: 3000 });
       },
       error: (err) => this.passwordError.set(apiErrorMessage(err, this.i18n.t('form.error'))),
