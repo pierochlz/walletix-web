@@ -112,6 +112,33 @@ describe('Dashboard balance card', () => {
       );
   });
 
+  it('while expenses and incomes load, the month cards show placeholders instead of S/ 0.00', () => {
+    TestBed.configureTestingModule({
+      imports: [Dashboard],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    TestBed.inject(AuthService).user.set({ idUsuario: 7, nombreUsuario: 'Ana', saldoActualUsuario: 1500, puntosGamificacionUsuario: 0 } as never);
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(Dashboard);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const values = () => [...page.querySelectorAll('.kpis .stat.income .value, .kpis .stat.expense .value, .kpis .stat.ant .value')];
+    // Nothing arrived yet: 3 placeholders and no "S/ 0.00"
+    expect(values().length).toBe(3);
+    expect(values().every((v) => v.querySelector('.value-skeleton'))).toBe(true);
+    expect(page.querySelector('.kpis')?.textContent).not.toMatch(/S\/\s*0\.00/);
+    http.match(() => true).forEach((req) =>
+      req.request.url.includes('/retos/resumen') ? req.flush({ activos: [], historial: [] })
+        : req.request.url.includes('tip-del-dia') ? req.flush(null)
+        : req.request.url.startsWith(api) ? req.flush([])
+        : req.flush('down', { status: 503, statusText: 'Unavailable' }),
+    );
+    fixture.detectChanges();
+    // Loaded (empty): now the real amounts appear
+    expect(values().some((v) => v.querySelector('.value-skeleton'))).toBe(false);
+    expect(page.querySelector('.kpis .stat.income .value')?.textContent).toContain('0.00');
+  });
+
   // Second third-party API (Nager.Date)
   it('shows the next 3 public holidays with how many days are left', () => {
     const plusDays = (n: number) => {

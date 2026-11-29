@@ -69,19 +69,32 @@
     <mat-card appearance="outlined" class="stat income">
       <span class="stat-icon" aria-hidden="true"><mat-icon>south_west</mat-icon></span>
       <p class="label">{{ 'dashboard.monthIncome' | t }}</p>
-      <p class="value">{{ monthIncome() | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</p>
+      <!-- Until the incomes arrive, a placeholder instead of a misleading "S/ 0.00" -->
+      @if (incomesLoaded()) {
+        <p class="value">{{ monthIncome() | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</p>
+      } @else {
+        <p class="value"><span class="sr-only">{{ 'app.loading' | t }}</span><span class="wx-skeleton value-skeleton" aria-hidden="true"></span></p>
+      }
     </mat-card>
     <mat-card appearance="outlined" class="stat expense">
       <span class="stat-icon" aria-hidden="true"><mat-icon>north_east</mat-icon></span>
       <p class="label">{{ 'dashboard.monthExpense' | t }}</p>
-      <p class="value">{{ monthExpense() | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</p>
+      @if (expensesLoaded()) {
+        <p class="value">{{ monthExpense() | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</p>
+      } @else {
+        <p class="value"><span class="sr-only">{{ 'app.loading' | t }}</span><span class="wx-skeleton value-skeleton" aria-hidden="true"></span></p>
+      }
     </mat-card>
     <!-- US06: ant expenses of the month (less than S/ 10, not fixed and not transport) -->
     <mat-card appearance="outlined" class="stat ant">
       <span class="stat-icon" aria-hidden="true"><mat-icon>bug_report</mat-icon></span>
       <p class="label">{{ 'dashboard.monthAnt' | t }}</p>
-      <p class="value">{{ monthAnt().total | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</p>
-      <small class="muted">{{ (monthAnt().count === 1 ? 'dashboard.antCountOne' : 'dashboard.antCount') | t: { count: monthAnt().count } }}</small>
+      @if (expensesLoaded()) {
+        <p class="value">{{ monthAnt().total | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</p>
+        <small class="muted">{{ (monthAnt().count === 1 ? 'dashboard.antCountOne' : 'dashboard.antCount') | t: { count: monthAnt().count } }}</small>
+      } @else {
+        <p class="value"><span class="sr-only">{{ 'app.loading' | t }}</span><span class="wx-skeleton value-skeleton" aria-hidden="true"></span></p>
+      }
     </mat-card>
     <mat-card appearance="outlined" class="stat points">
       <span class="stat-icon" aria-hidden="true"><mat-icon>emoji_events</mat-icon></span>

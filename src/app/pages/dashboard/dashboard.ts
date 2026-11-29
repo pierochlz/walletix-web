@@ -269,12 +269,12 @@ export class Dashboard implements OnInit {
     this.learnService.tipOfTheDay().subscribe({ next: (tip) => this.tip.set(tip), error: () => this.tip.set(null) });
     this.expenseService.list().subscribe({
       next: (list) => this.allExpenses.set(list),
-      error: () => {},
+      error: () => this.expensesLoaded.set(true), // never a placeholder forever
       complete: () => this.expensesLoaded.set(true),
     });
     this.incomeService.list().subscribe({
       next: (list) => this.allIncomes.set(list),
-      error: () => {},
+      error: () => this.incomesLoaded.set(true),
       complete: () => this.incomesLoaded.set(true),
     });
     this.goalService.list().subscribe({
