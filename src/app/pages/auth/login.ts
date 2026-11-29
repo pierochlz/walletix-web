@@ -94,6 +94,8 @@ export class LoginPage {
   });
 
   submit(): void {
+    this.error.set(null); // the message of a previous attempt no longer applies
+    if (this.loading()) return; // one request at a time
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

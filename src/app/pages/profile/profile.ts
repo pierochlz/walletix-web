@@ -20,7 +20,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
-import { filter, switchMap } from 'rxjs';
+import { filter, finalize, switchMap } from 'rxjs';
 import { DeleteAccountData, DeleteAccountDialog } from './delete-account-dialog';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
@@ -159,6 +159,8 @@ export class Profile implements OnInit {
   readonly today = localToday();
   readonly profileError = signal<string | null>(null);
   readonly passwordError = signal<string | null>(null);
+  readonly savingProfile = signal(false);
+  readonly savingPassword = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     nombreUsuario: ['', [Validators.required, Validators.maxLength(50)]],
@@ -196,18 +198,21 @@ export class Profile implements OnInit {
 
   saveProfile(): void {
     const user = this.auth.user();
+    this.profileError.set(null); // the message of a previous attempt no longer applies
+    if (this.savingProfile()) return; // one request at a time (no double click)
     if (this.form.invalid || !user) {
       this.form.markAllAsTouched();
       return;
     }
     const values = this.form.getRawValue();
     const body = { ...user, ...values, telefonoUsuario: Number(values.telefonoUsuario) };
-    this.profileError.set(null);
+    this.savingProfile.set(true);
+    const done = finalize(() => this.savingProfile.set(false));
     // The session token is tied to the email: after changing it the old token is no longer valid.
     // Instead of being sent to the login without explanation, the user is told why.
     const emailChanged = values.correoUsuario.trim().toLowerCase() !== (user.correoUsuario ?? '').trim().toLowerCase();
     if (emailChanged) {
-      this.auth.updateProfile(body).subscribe({
+      this.auth.updateProfile(body).pipe(done).subscribe({
         next: () => {
           this.snackBar.open(this.i18n.t('profile.emailChanged'), 'OK', { duration: 8000 });
           this.auth.logout();
@@ -218,7 +223,7 @@ export class Profile implements OnInit {
     }
     this.auth
       .updateProfile(body)
-      .pipe(switchMap(() => this.auth.loadCurrentUser())) // reload my data from the API
+      .pipe(switchMap(() => this.auth.loadCurrentUser()), done) // reload my data from the API
       .subscribe({
         next: () => this.snackBar.open(this.i18n.t('form.saved'), 'OK', { duration: 3000 }),
         error: (err) => this.profileError.set(apiErrorMessage(err, this.i18n.t('form.error'))),
@@ -226,22 +231,28 @@ export class Profile implements OnInit {
   }
 
   changePassword(form?: FormGroupDirective): void {
+    // The message of a previous attempt is removed first: it no longer applies to the new values
+    this.passwordError.set(null);
+    if (this.savingPassword()) return; // one request at a time (no double click)
     if (this.passwordForm.invalid) {
       this.passwordForm.markAllAsTouched();
       return;
     }
     const { contrasenaActual, contrasenaNueva } = this.passwordForm.getRawValue();
-    this.passwordError.set(null);
-    this.auth.changePassword(contrasenaActual, contrasenaNueva).subscribe({
-      next: () => {
-        // resetForm (not only reset): it also forgets that the form was submitted,
-        // so the empty fields are not shown in red after a successful change
-        if (form) form.resetForm();
-        else this.passwordForm.reset();
-        this.snackBar.open(this.i18n.t('form.saved'), 'OK', { duration: 3000 });
-      },
-      error: (err) => this.passwordError.set(apiErrorMessage(err, this.i18n.t('form.error'))),
-    });
+    this.savingPassword.set(true);
+    this.auth
+      .changePassword(contrasenaActual, contrasenaNueva)
+      .pipe(finalize(() => this.savingPassword.set(false)))
+      .subscribe({
+        next: () => {
+          // resetForm (not only reset): it also forgets that the form was submitted,
+          // so the empty fields are not shown in red after a successful change
+          if (form) form.resetForm();
+          else this.passwordForm.reset();
+          this.snackBar.open(this.i18n.t('form.saved'), 'OK', { duration: 3000 });
+        },
+        error: (err) => this.passwordError.set(apiErrorMessage(err, this.i18n.t('form.error'))),
+      });
   }
 
   // Danger zone: the dialog asks for the password and a typed word; when the API deletes the account,
