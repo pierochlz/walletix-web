@@ -57,7 +57,12 @@ export class AuthService {
     return this.http.post(`${this.api}/recuperar-contrasena`, { correo }, { responseType: 'text' });
   }
 
-  // 2. The code from the email and the new password
+  // 2. Checks the code before asking for the new password (it does not use it up)
+  verifyResetCode(correo: string, codigo: string): Observable<string> {
+    return this.http.post(`${this.api}/recuperar-contrasena/verificar`, { correo, codigo }, { responseType: 'text' });
+  }
+
+  // 3. The code again (the API checks it once more) and the new password
   resetPassword(correo: string, codigo: string, contrasenaNueva: string): Observable<string> {
     return this.http.post(
       `${this.api}/recuperar-contrasena/confirmar`,
