@@ -1,4 +1,4 @@
-import { localToday } from '../../core/dates';
+import { latestBirthdate, localToday, MIN_AGE, minAgeValidator } from '../../core/dates';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -45,6 +45,8 @@ export class RegisterPage {
   readonly error = signal<string | null>(null);
   readonly segments = ['estudiante', 'trabajador', 'independiente'];
   readonly today = localToday();
+  readonly maxBirthdate = latestBirthdate(); // people under MIN_AGE cannot pick a date
+  readonly minAge = MIN_AGE;
 
   // Same rules that UsuarioController.validar() checks in the API
   readonly form = this.fb.nonNullable.group({
@@ -52,7 +54,7 @@ export class RegisterPage {
     correoUsuario: ['', [Validators.required, Validators.email, Validators.maxLength(50)]],
     contrasenaUsuario: ['', [Validators.required, Validators.minLength(6)]],
     telefonoUsuario: ['', [Validators.required, Validators.pattern(/^9\d{8}$/)]],
-    fechaNacimientoUsuario: ['', Validators.required],
+    fechaNacimientoUsuario: ['', [Validators.required, minAgeValidator()]],
     segmentoUsuario: ['', Validators.required],
     saldoActualUsuario: [0, [Validators.required, Validators.min(0)]],
     acceptTerms: [false, Validators.requiredTrue],

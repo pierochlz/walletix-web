@@ -85,6 +85,7 @@ export const EN_US: Record<string, string> = {
 
   'form.required': 'This field is required',
   'form.email': 'Enter a valid email',
+  'form.minAge': 'You must be at least {age} years old to use Walletix',
   'form.min': 'Minimum value: {min}',
   'form.max': 'Maximum value: {max}',
   'form.minLength': 'At least {min} characters',

@@ -163,8 +163,8 @@
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'register.birthdate' | t }}</mat-label>
-          <input matInput type="date" formControlName="fechaNacimientoUsuario" [max]="today" required />
-          <mat-error>{{ 'form.required' | t }}</mat-error>
+          <input matInput type="date" formControlName="fechaNacimientoUsuario" [max]="maxBirthdate" required />
+          <mat-error>{{ form.controls.fechaNacimientoUsuario.hasError('minAge') ? ('form.minAge' | t: { age: minAge }) : ('form.required' | t) }}</mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ 'register.segment' | t }}</mat-label>

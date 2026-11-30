@@ -1,4 +1,4 @@
-import { localToday } from '../../core/dates';
+import { latestBirthdate, localToday, MIN_AGE, minAgeValidator } from '../../core/dates';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, linkedSignal, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -157,6 +157,8 @@ export class Profile implements OnInit {
 
   readonly segments = ['estudiante', 'trabajador', 'independiente'];
   readonly today = localToday();
+  readonly maxBirthdate = latestBirthdate(); // people under MIN_AGE cannot pick a date
+  readonly minAge = MIN_AGE;
   readonly profileError = signal<string | null>(null);
   readonly passwordError = signal<string | null>(null);
   readonly savingProfile = signal(false);
@@ -166,7 +168,7 @@ export class Profile implements OnInit {
     nombreUsuario: ['', [Validators.required, Validators.maxLength(50)]],
     correoUsuario: ['', [Validators.required, Validators.email]],
     telefonoUsuario: ['', [Validators.required, Validators.pattern(/^9\d{8}$/)]],
-    fechaNacimientoUsuario: ['', Validators.required],
+    fechaNacimientoUsuario: ['', [Validators.required, minAgeValidator()]],
     segmentoUsuario: ['', Validators.required],
     saldoActualUsuario: [0, [Validators.required, Validators.min(0), maxTwoDecimals]],
   });
