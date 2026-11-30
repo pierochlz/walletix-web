@@ -64,6 +64,11 @@ mat-card-content {
   padding-top: 16px !important;
 }
 
+.forgot {
+  margin: -8px 0 12px;
+  text-align: right;
+}
+
 .switch {
   text-align: center;
   margin: 16px 0 8px;

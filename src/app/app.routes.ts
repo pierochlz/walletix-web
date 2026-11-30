@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard, guestGuard } from './core/auth.guard';
 import { AdminPage } from './pages/admin/admin';
+import { ForgotPasswordPage } from './pages/auth/forgot-password';
 import { LoginPage } from './pages/auth/login';
 import { RegisterPage } from './pages/auth/register';
 import { Dashboard } from './pages/dashboard/dashboard';
@@ -24,6 +25,12 @@ export const routes: Routes = [
   // Public pages
   { path: 'login', component: LoginPage, canActivate: [guestGuard], title: 'Walletix | Login' },
   { path: 'register', component: RegisterPage, canActivate: [guestGuard], title: 'Walletix | Register' },
+  {
+    path: 'forgot-password',
+    component: ForgotPasswordPage,
+    canActivate: [guestGuard],
+    title: 'Walletix | Forgot password',
+  },
   { path: 'terms', component: TermsPage, title: 'Walletix | Terms' },
 
   // Private pages: they need a session (authGuard) and share the Layout (toolbar + menu)

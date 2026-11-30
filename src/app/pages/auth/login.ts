@@ -55,6 +55,7 @@ import { AuthShell } from './auth-shell';
               </button>
               <mat-error>{{ 'form.required' | t }}</mat-error>
             </mat-form-field>
+            <p class="forgot"><a routerLink="/forgot-password">{{ 'login.forgot' | t }}</a></p>
 
             @if (error()) {
               <p class="api-error" role="alert">{{ error() }}</p>

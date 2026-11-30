@@ -51,6 +51,21 @@ export class AuthService {
     );
   }
 
+  // "Forgot your password?" (US04), without a session:
+  // 1. The API emails a 6-digit code (it answers the same even if the email is not registered)
+  requestPasswordReset(correo: string): Observable<string> {
+    return this.http.post(`${this.api}/recuperar-contrasena`, { correo }, { responseType: 'text' });
+  }
+
+  // 2. The code from the email and the new password
+  resetPassword(correo: string, codigo: string, contrasenaNueva: string): Observable<string> {
+    return this.http.post(
+      `${this.api}/recuperar-contrasena/confirmar`,
+      { correo, codigo, contrasenaNueva },
+      { responseType: 'text' },
+    );
+  }
+
   // Asks for the password again before something that cannot be undone (like big sites do).
   // It calls POST /login but does NOT replace the current session.
   verifyPassword(correo: string, contrasena: string): Observable<unknown> {
