@@ -41,7 +41,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Skeletons: gray blocks with a soft shine while the API answers (see shared/skeleton.ts) */
+/* Skeletons: gray blocks with a soft shine while the API answers (see components/compartido/esqueleto.ts) */
 .wx-skeleton {
   display: block;
   border-radius: 8px;

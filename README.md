@@ -34,15 +34,15 @@ can take up to a minute.
 
 | Requirement (final project) | Where |
 | --- | --- |
-| Login / register with JWT | `pages/auth`, `core/auth.service.ts` |
-| Token sent on every request, 401 closes the session | `core/auth.interceptor.ts` |
-| Private routes | `core/auth.guard.ts`, `app.routes.ts` |
-| CRUD with Angular Material (table, sort, filter, paginator, dialogs, reactive forms) | `shared/resource-page.*`, `shared/resource-form-dialog.*`, `pages/resources.ts` |
-| Responsive (sidenav becomes a drawer, tables become cards on phones) | `pages/layout`, `styles.css` |
-| Third-party service: ExchangeRate-API | `core/exchange-rate.service.ts`, dashboard |
-| i18n en-US / es-419 (texts, numbers, dates, currency, paginator) | `core/i18n` |
+| Login / register with JWT | `components/autenticacion`, `services/autenticacion.service.ts` |
+| Token sent on every request, 401 closes the session | `interceptors/token.interceptor.ts` |
+| Private routes | `guards/autenticacion.guard.ts`, `app.routes.ts` |
+| CRUD with Angular Material (table, sort, filter, paginator, dialogs, reactive forms) | `components/compartido/pagina-recurso.*`, `components/compartido/formulario-recurso-dialog.*`, `components/recursos/recursos.ts`, `models/`, `services/` |
+| Responsive (sidenav becomes a drawer, tables become cards on phones) | `components/menu`, `styles.css` |
+| Third-party service: ExchangeRate-API | `services/tipo-cambio.service.ts`, dashboard |
+| i18n en-US / es-419 (texts, numbers, dates, currency, paginator) | `i18n/`, `services/idioma.service.ts` |
 | Accessibility: skip link, `lang` attribute, ARIA labels, visible focus, `role="alert"` | templates + `styles.css` |
-| Terms and conditions in the footer | `pages/terms.ts` |
+| Terms and conditions in the footer | `components/terminos/terminos.ts` |
 
 ## Pages
 

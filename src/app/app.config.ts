@@ -6,8 +6,8 @@ import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
 import { MatPaginatorIntl } from '@angular/material/paginator';
-import { authInterceptor } from './core/auth.interceptor';
-import { TranslatedPaginatorIntl } from './core/i18n/paginator-intl';
+import { tokenInterceptor } from './interceptors/token.interceptor';
+import { PaginadorTraducido } from './i18n/paginador-intl';
 
 // Number, currency and date formats for Latin American Spanish (en-US is included by default)
 registerLocaleData(localeEs419);
@@ -17,7 +17,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     // HttpClient + the interceptor that adds the JWT token to every request to the API
-    provideHttpClient(withInterceptors([authInterceptor])),
-    { provide: MatPaginatorIntl, useClass: TranslatedPaginatorIntl },
+    provideHttpClient(withInterceptors([tokenInterceptor])),
+    { provide: MatPaginatorIntl, useClass: PaginadorTraducido },
   ],
 };

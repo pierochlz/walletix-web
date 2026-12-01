@@ -1,58 +1,58 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard, guestGuard } from './core/auth.guard';
-import { AdminPage } from './pages/admin/admin';
-import { ForgotPasswordPage } from './pages/auth/forgot-password';
-import { LoginPage } from './pages/auth/login';
-import { RegisterPage } from './pages/auth/register';
-import { Dashboard } from './pages/dashboard/dashboard';
-import { Layout } from './pages/layout/layout';
-import { ChallengesPage } from './pages/challenges/challenges';
-import { LearnPage } from './pages/learn/learn';
-import { LessonPage } from './pages/learn/lesson';
-import { NotificationsPage } from './pages/notifications/notifications';
-import { Profile } from './pages/profile/profile';
-import { BudgetsPage } from './pages/budgets/budgets';
+import { administradorGuard, autenticacionGuard, invitadoGuard } from './guards/autenticacion.guard';
+import { Administracion } from './components/administracion/administracion';
+import { RecuperarContrasena } from './components/autenticacion/recuperar-contrasena';
+import { IniciarSesion } from './components/autenticacion/iniciar-sesion';
+import { Registro } from './components/autenticacion/registro';
+import { Panel } from './components/panel/panel';
+import { Menu } from './components/menu/menu';
+import { Desafios } from './components/desafios/desafios';
+import { Aprender } from './components/aprender/aprender';
+import { Leccion } from './components/aprender/leccion';
+import { Notificaciones } from './components/notificaciones/notificaciones';
+import { Perfil } from './components/perfil/perfil';
+import { Presupuestos } from './components/presupuestos/presupuestos';
 import {
-  CategoriesPage,
-  ExpensesPage,
-  GoalsPage,
-  IncomesPage,
-  MerchantsPage,
-} from './pages/resources';
-import { TermsPage } from './pages/terms';
+  Categorias,
+  Gastos,
+  MetasAhorro,
+  Ingresos,
+  Comercios,
+} from './components/recursos/recursos';
+import { Terminos } from './components/terminos/terminos';
 
 export const routes: Routes = [
   // Public pages
-  { path: 'login', component: LoginPage, canActivate: [guestGuard], title: 'Walletix | Login' },
-  { path: 'register', component: RegisterPage, canActivate: [guestGuard], title: 'Walletix | Register' },
+  { path: 'login', component: IniciarSesion, canActivate: [invitadoGuard], title: 'Walletix | Login' },
+  { path: 'register', component: Registro, canActivate: [invitadoGuard], title: 'Walletix | Register' },
   {
     path: 'forgot-password',
-    component: ForgotPasswordPage,
-    canActivate: [guestGuard],
+    component: RecuperarContrasena,
+    canActivate: [invitadoGuard],
     title: 'Walletix | Forgot password',
   },
-  { path: 'terms', component: TermsPage, title: 'Walletix | Terms' },
+  { path: 'terms', component: Terminos, title: 'Walletix | Terms' },
 
-  // Private pages: they need a session (authGuard) and share the Layout (toolbar + menu)
+  // Private pages: they need a session (authGuard) and share the Menu (toolbar + menu)
   {
     path: '',
-    component: Layout,
-    canActivate: [authGuard],
+    component: Menu,
+    canActivate: [autenticacionGuard],
     children: [
-      { path: 'dashboard', component: Dashboard, title: 'Walletix | Dashboard' },
-      { path: 'expenses', component: ExpensesPage, title: 'Walletix | Expenses' },
-      { path: 'incomes', component: IncomesPage, title: 'Walletix | Incomes' },
-      { path: 'budgets', component: BudgetsPage, title: 'Walletix | Budgets' },
-      { path: 'goals', component: GoalsPage, title: 'Walletix | Savings goals' },
-      { path: 'challenges', component: ChallengesPage, title: 'Walletix | Challenges' },
-      { path: 'learn', component: LearnPage, title: 'Walletix | Learn' },
-      { path: 'learn/:id', component: LessonPage, title: 'Walletix | Lesson' },
-      { path: 'categories', component: CategoriesPage, title: 'Walletix | Categories' },
-      { path: 'merchants', component: MerchantsPage, title: 'Walletix | Merchants' },
-      { path: 'profile', component: Profile, title: 'Walletix | Profile' },
-      { path: 'notifications', component: NotificationsPage, title: 'Walletix | Notifications' },
+      { path: 'dashboard', component: Panel, title: 'Walletix | Dashboard' },
+      { path: 'expenses', component: Gastos, title: 'Walletix | Expenses' },
+      { path: 'incomes', component: Ingresos, title: 'Walletix | Incomes' },
+      { path: 'budgets', component: Presupuestos, title: 'Walletix | Budgets' },
+      { path: 'goals', component: MetasAhorro, title: 'Walletix | Savings goals' },
+      { path: 'challenges', component: Desafios, title: 'Walletix | Challenges' },
+      { path: 'learn', component: Aprender, title: 'Walletix | Learn' },
+      { path: 'learn/:id', component: Leccion, title: 'Walletix | Lesson' },
+      { path: 'categories', component: Categorias, title: 'Walletix | Categories' },
+      { path: 'merchants', component: Comercios, title: 'Walletix | Merchants' },
+      { path: 'profile', component: Perfil, title: 'Walletix | Profile' },
+      { path: 'notifications', component: Notificaciones, title: 'Walletix | Notifications' },
       // Only ADMIN (adminGuard); the API also protects every call of this page
-      { path: 'admin', component: AdminPage, canActivate: [adminGuard], title: 'Walletix | Admin' },
+      { path: 'admin', component: Administracion, canActivate: [administradorGuard], title: 'Walletix | Admin' },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
     ],
   },

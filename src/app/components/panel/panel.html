@@ -1,0 +1,340 @@
+<!-- Until GET /usuarios/yo answers there is no name or balance: gray placeholders instead of "Hola," and "S/ 0.00" -->
+@if (auth.user(); as me) {
+  <h1 class="hello">{{ 'dashboard.hello' | t: { name: me.nombreUsuario } }}</h1>
+} @else {
+  <h1 class="hello"><span class="sr-only">{{ 'app.loading' | t }}</span><span class="wx-skeleton hello-skeleton" aria-hidden="true"></span></h1>
+}
+
+<!-- US08: views of the dashboard -->
+<mat-button-toggle-group class="views" [value]="view()" (change)="view.set($event.value)" [attr.aria-label]="'dashboard.views' | t" hideSingleSelectionIndicator>
+  <mat-button-toggle value="summary">{{ 'dashboard.viewSummary' | t }}</mat-button-toggle>
+  <mat-button-toggle value="compare">{{ 'dashboard.viewCompare' | t }}</mat-button-toggle>
+  <mat-button-toggle value="category">{{ 'dashboard.viewCategory' | t }}</mat-button-toggle>
+</mat-button-toggle-group>
+
+@if (view() === 'summary') {
+
+<!-- First steps of a new user: 3 steps with progress; it disappears when they are done (or when hidden) -->
+@if (showFirstSteps()) {
+  <mat-card appearance="outlined" class="first-steps" role="region" [attr.aria-label]="'onboarding.title' | t">
+    <div class="fs-head">
+      <div>
+        <h2>{{ 'onboarding.title' | t }}</h2>
+        <p class="muted">{{ 'onboarding.subtitle' | t: { done: firstSteps().done, total: firstSteps().steps.length } }}</p>
+      </div>
+      <button mat-icon-button type="button" (click)="hideFirstSteps()" [attr.aria-label]="'onboarding.hide' | t" [matTooltip]="'onboarding.hide' | t">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </div>
+    <mat-progress-bar mode="determinate" [value]="(firstSteps().done / firstSteps().steps.length) * 100" [attr.aria-label]="'onboarding.subtitle' | t: { done: firstSteps().done, total: firstSteps().steps.length }" />
+    <ol class="fs-steps">
+      @for (step of firstSteps().steps; track step.key) {
+        <li [class.done]="step.done">
+          <mat-icon aria-hidden="true">{{ step.done ? 'check_circle' : step.icon }}</mat-icon>
+          <span class="fs-label">{{ step.label | t }}</span>
+          @if (step.done) {
+            <span class="fs-state">{{ 'onboarding.done' | t }}</span>
+          } @else {
+            <a mat-stroked-button [routerLink]="step.link">{{ 'onboarding.go' | t }}</a>
+          }
+        </li>
+      }
+    </ol>
+  </mat-card>
+}
+
+<!-- Summary: the balance is the main figure; the month figures are smaller next to it -->
+<section class="overview" [attr.aria-label]="'dashboard.viewSummary' | t">
+  <mat-card class="hero">
+    <div class="hero-head">
+      <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+      <p class="hero-label">{{ 'dashboard.balance' | t }}</p>
+    </div>
+    @if (auth.user(); as me) {
+      <p class="hero-value amount">{{ me.saldoActualUsuario | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</p>
+    } @else {
+      <p class="hero-value"><span class="sr-only">{{ 'app.loading' | t }}</span><span class="wx-skeleton hero-skeleton" aria-hidden="true"></span></p>
+    }
+    @if (expensesLoaded() && incomesLoaded() && !monthIncome() && !monthExpense()) {
+      <p class="hero-note">{{ 'dashboard.monthEmpty' | t }}</p>
+    } @else if (expensesLoaded() && incomesLoaded()) {
+      <p class="hero-note">
+        <mat-icon aria-hidden="true">{{ monthNet() >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+        {{ (monthNet() >= 0 ? 'dashboard.monthSaved' : 'dashboard.monthOverspent') | t: { amount: (absMonthNet() | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale()) ?? '' } }}
+      </p>
+    }
+  </mat-card>
+
+  <div class="kpis">
+    <mat-card appearance="outlined" class="stat income">
+      <span class="stat-icon" aria-hidden="true"><mat-icon>south_west</mat-icon></span>
+      <p class="label">{{ 'dashboard.monthIncome' | t }}</p>
+      <!-- Until the incomes arrive, a placeholder instead of a misleading "S/ 0.00" -->
+      @if (incomesLoaded()) {
+        <p class="value">{{ monthIncome() | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</p>
+      } @else {
+        <p class="value"><span class="sr-only">{{ 'app.loading' | t }}</span><span class="wx-skeleton value-skeleton" aria-hidden="true"></span></p>
+      }
+    </mat-card>
+    <mat-card appearance="outlined" class="stat expense">
+      <span class="stat-icon" aria-hidden="true"><mat-icon>north_east</mat-icon></span>
+      <p class="label">{{ 'dashboard.monthExpense' | t }}</p>
+      @if (expensesLoaded()) {
+        <p class="value">{{ monthExpense() | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</p>
+      } @else {
+        <p class="value"><span class="sr-only">{{ 'app.loading' | t }}</span><span class="wx-skeleton value-skeleton" aria-hidden="true"></span></p>
+      }
+    </mat-card>
+    <!-- US06: ant expenses of the month (less than S/ 10, not fixed and not transport) -->
+    <mat-card appearance="outlined" class="stat ant">
+      <span class="stat-icon" aria-hidden="true"><mat-icon>bug_report</mat-icon></span>
+      <p class="label">{{ 'dashboard.monthAnt' | t }}</p>
+      @if (expensesLoaded()) {
+        <p class="value">{{ monthAnt().total | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</p>
+        <small class="muted">{{ (monthAnt().count === 1 ? 'dashboard.antCountOne' : 'dashboard.antCount') | t: { count: monthAnt().count } }}</small>
+      } @else {
+        <p class="value"><span class="sr-only">{{ 'app.loading' | t }}</span><span class="wx-skeleton value-skeleton" aria-hidden="true"></span></p>
+      }
+    </mat-card>
+    <mat-card appearance="outlined" class="stat points">
+      <span class="stat-icon" aria-hidden="true"><mat-icon>emoji_events</mat-icon></span>
+      <p class="label">{{ 'dashboard.points' | t }}</p>
+      @if (auth.user(); as me) {
+        <p class="value">{{ me.puntosGamificacionUsuario }}</p>
+      } @else {
+        <p class="value"><span class="sr-only">{{ 'app.loading' | t }}</span><span class="wx-skeleton value-skeleton" aria-hidden="true"></span></p>
+      }
+      <a routerLink="/challenges" class="stat-link">{{ 'dashboard.seeChallenges' | t }}</a>
+    </mat-card>
+  </div>
+</section>
+
+@if (tip(); as today) {
+  <mat-card appearance="outlined" class="tip" role="note" [attr.aria-label]="'dashboard.tipTitle' | t">
+    <mat-icon aria-hidden="true">lightbulb</mat-icon>
+    <div>
+      <p class="tip-title">{{ 'dashboard.tipTitle' | t }} · {{ today.resumen.titulo }}</p>
+      <p class="tip-text">{{ today.contenido }}</p>
+      <a routerLink="/learn">{{ 'dashboard.moreTips' | t }}</a>
+    </div>
+  </mat-card>
+}
+
+<!-- US07: evolution of the balance -->
+<mat-card appearance="outlined" class="chart-card">
+  <mat-card-header>
+    <mat-card-title><h2>{{ 'dashboard.evolution' | t }}</h2></mat-card-title>
+    <mat-card-subtitle>{{ 'dashboard.evolutionHint' | t }}</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content>
+    @if (!expensesLoaded() || !incomesLoaded()) {
+      <app-esqueleto variant="rows" [count]="3" />
+    } @else if (hasMovements()) {
+      <app-grafico-lineas [points]="evolution()" [label]="'dashboard.evolution' | t" [format]="currency" [detail]="money" />
+    } @else {
+      <p class="muted">{{ 'dashboard.noMovements' | t }} <a routerLink="/incomes">{{ 'nav.incomes' | t }}</a> · <a routerLink="/expenses">{{ 'nav.expenses' | t }}</a></p>
+    }
+  </mat-card-content>
+</mat-card>
+
+<div class="columns">
+  <!-- Savings goals with progress bars -->
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title><h2>{{ 'dashboard.goals' | t }}</h2></mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      @for (goal of goals(); track goal.idMetaAhorro) {
+        <div class="goal">
+          <div class="goal-row">
+            <span>{{ goal.titulo }}</span>
+            <span>
+              {{ goal.montoActual | currency: 'PEN' : 'S/ ' : '1.0-0' : i18n.locale() }} /
+              {{ goal.montoObjetivo | currency: 'PEN' : 'S/ ' : '1.0-0' : i18n.locale() }}
+            </span>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="progress(goal)"
+                            [attr.aria-label]="goal.titulo + ': ' + ('dashboard.progress' | t: { percent: progress(goal) })" />
+          <small>{{ 'dashboard.progress' | t: { percent: progress(goal) } }}</small>
+        </div>
+      } @empty {
+        @if (goalsLoaded()) {
+          <p class="muted">{{ 'dashboard.noGoals' | t }} <a routerLink="/goals">{{ 'form.new' | t }}</a></p>
+        } @else {
+          <app-esqueleto variant="list" [count]="2" />
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Latest expenses -->
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title><h2>{{ 'dashboard.recent' | t }}</h2></mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <ul class="tx-list">
+        @for (expense of latestExpenses(); track expense.idGasto) {
+          @let look = lookOf(expense.idCategoria);
+          <li class="tx">
+            <span class="tx-icon" [style.color]="look.color" aria-hidden="true"><mat-icon>{{ look.icon }}</mat-icon></span>
+            <span class="tx-main">
+              <span class="tx-title">{{ expense.descripcionGasto }}</span>
+              <small class="muted">{{ expense.fechaGasto | date: 'mediumDate' : 'UTC' : i18n.locale() }}{{ look.name ? ' · ' + look.name : '' }}</small>
+            </span>
+            <span class="tx-amount amount">−{{ expense.montoGasto | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</span>
+          </li>
+        } @empty {
+          @if (expensesLoaded()) {
+            <p class="muted">{{ 'dashboard.noExpenses' | t }} <a routerLink="/expenses">{{ 'form.new' | t }}</a></p>
+          } @else {
+            <app-esqueleto variant="list" [count]="3" />
+          }
+        }
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<!-- Second third-party service: Nager.Date (public holidays in Peru) -->
+<app-tarjeta-feriados />
+
+<!-- Third-party service: ExchangeRate-API -->
+<mat-card appearance="outlined" class="rates">
+  <mat-card-header>
+    <mat-card-title><h2>{{ 'dashboard.rates' | t }}</h2></mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    @if (ratesError()) {
+      <p class="muted" role="status">{{ 'dashboard.ratesError' | t }}</p>
+    } @else if (!rates()) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'app.loading' | t" />
+    } @else {
+      <ul class="rate-grid">
+        @for (item of converted(); track item.code) {
+          <li>
+            <span class="code">{{ item.code }}</span>
+            <span>{{ item.value | number: '1.2-2' : i18n.locale() }}</span>
+          </li>
+        }
+      </ul>
+      <small class="muted">
+        {{ 'dashboard.ratesSource' | t: { date: (rates()!.updatedAt | date: 'medium' : undefined : i18n.locale()) ?? '' } }}
+        · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">exchangerate-api.com</a>
+      </small>
+    }
+  </mat-card-content>
+</mat-card>
+}
+
+@if (view() === 'compare') {
+  <!-- US09: income vs expenses in a range of months -->
+  <section class="panel" aria-labelledby="compare-title">
+    <h2 id="compare-title" class="section-title">{{ 'dashboard.compareTitle' | t }}</h2>
+    <form class="range" (ngSubmit)="applyRange()">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'dashboard.from' | t }}</mat-label>
+        <input matInput type="month" name="from" [ngModel]="from()" (ngModelChange)="from.set($event)" [max]="maxMonth" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'dashboard.to' | t }}</mat-label>
+        <input matInput type="month" name="to" [ngModel]="to()" (ngModelChange)="to.set($event)" [max]="maxMonth" required />
+      </mat-form-field>
+      <button mat-flat-button type="submit">{{ 'dashboard.update' | t }}</button>
+      <button mat-stroked-button type="button" (click)="shortcut(3)">{{ 'dashboard.last3' | t }}</button>
+      <button mat-stroked-button type="button" (click)="shortcut(6)">{{ 'dashboard.last6' | t }}</button>
+      <!-- US39: export my data in PDF -->
+      <button mat-flat-button type="button" class="pdf" (click)="downloadPdf()" [disabled]="downloading()"
+              [attr.aria-label]="'dashboard.pdfLabel' | t: { from: monthLabel(applied().from, true), to: monthLabel(applied().to, true) }">
+        <mat-icon aria-hidden="true">picture_as_pdf</mat-icon>{{ (downloading() ? 'dashboard.pdfWorking' : 'dashboard.pdf') | t }}
+      </button>
+    </form>
+    @if (rangeErrorKey()) {
+      <p class="api-error" role="alert">{{ rangeErrorKey()! | t }}</p>
+    }
+
+    <div class="stats averages">
+      <mat-card appearance="outlined" class="stat income">
+        <p class="label">{{ 'dashboard.avgIncome' | t }}</p>
+        <p class="value">{{ avgIncome() | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</p>
+      </mat-card>
+      <mat-card appearance="outlined" class="stat expense">
+        <p class="label">{{ 'dashboard.avgExpense' | t }}</p>
+        <p class="value">{{ avgExpense() | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</p>
+      </mat-card>
+    </div>
+
+    <mat-card appearance="outlined" class="chart-card">
+      <mat-card-content>
+        <ul class="key" aria-hidden="true">
+          <li><span class="dot income"></span>{{ 'dashboard.incomes' | t }}</li>
+          <li><span class="dot expense"></span>{{ 'dashboard.expenses' | t }}</li>
+        </ul>
+        <app-grafico-barras [labels]="flowLabels()" [series]="flowSeries()" [label]="'dashboard.compareTitle' | t" [format]="currency" [detail]="money" />
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Analytic table with the diagnosis of each month -->
+    <div class="table-wrap">
+      <table class="flows">
+        <caption class="sr-only">{{ 'dashboard.compareTitle' | t }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'dashboard.month' | t }}</th>
+            <th scope="col" class="num">{{ 'dashboard.incomes' | t }}</th>
+            <th scope="col" class="num">{{ 'dashboard.expenses' | t }}</th>
+            <th scope="col" class="num">{{ 'dashboard.net' | t }}</th>
+            <th scope="col">{{ 'dashboard.diagnosis' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of flows(); track f.month) {
+            <tr>
+              <th scope="row">{{ monthLabel(f.month, true) }}</th>
+              <td class="num">{{ f.income | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</td>
+              <td class="num">{{ f.expense | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</td>
+              <td class="num" [class.negative]="f.net < 0">{{ f.net | currency: 'PEN' : 'S/ ' : '1.2-2' : i18n.locale() }}</td>
+              <td>
+                @if (f.income === 0 && f.expense === 0) {
+                  <span class="muted">{{ 'dashboard.diagnosisNone' | t }}</span>
+                } @else if (f.net >= 0) {
+                  <span class="good">{{ 'dashboard.diagnosisSaved' | t }}</span>
+                } @else {
+                  <span class="bad">{{ 'dashboard.diagnosisOverspent' | t }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}
+
+@if (view() === 'category') {
+  <!-- US10: distribution by category -->
+  <section class="panel" aria-labelledby="category-title">
+    <h2 id="category-title" class="section-title">{{ 'dashboard.categoryTitle' | t }}</h2>
+    <div class="range">
+      <mat-button-toggle-group [value]="categoryType()" (change)="categoryType.set($event.value)" [attr.aria-label]="'dashboard.categoryType' | t" hideSingleSelectionIndicator>
+        <mat-button-toggle value="expense">{{ 'dashboard.expenses' | t }}</mat-button-toggle>
+        <mat-button-toggle value="income">{{ 'dashboard.incomes' | t }}</mat-button-toggle>
+      </mat-button-toggle-group>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'dashboard.month' | t }}</mat-label>
+        <input matInput type="month" [ngModel]="categoryMonth()" (ngModelChange)="$event && categoryMonth.set($event)" [max]="maxMonth" />
+      </mat-form-field>
+    </div>
+    <mat-card appearance="outlined" class="chart-card">
+      <mat-card-content>
+        @if (slices().length) {
+          <app-grafico-dona [slices]="slices()" [format]="money"
+                           [label]="('dashboard.categoryTitle' | t) + ' · ' + monthLabel(categoryMonth(), true)"
+                           [centerLabel]="(categoryType() === 'expense' ? 'dashboard.totalExpense' : 'dashboard.totalIncome') | t" />
+        } @else {
+          <p class="muted">{{ (categoryType() === 'expense' ? 'dashboard.noExpensesMonth' : 'dashboard.noIncomesMonth') | t }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  </section>
+}
